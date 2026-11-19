@@ -1,0 +1,30 @@
+{
+  "name": "tragos-corralito",
+  "version": "1.0.0",
+  "description": "TRAGOS CORRALITO - Plataforma de comercio electrónico, catálogo digital y administración empresarial",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build:frontend": "npm run build --prefix frontend",
+    "build:backend": "npm run build --prefix backend",
+    "build": "npm run build:frontend && npm run build:backend",
+    "db:migrate": "npm run db:migrate --prefix backend",
+    "db:seed": "npm run db:seed --prefix backend",
+    "test:system": "npm run test:system --prefix backend",
+    "start": "node backend/dist/index.js"
+  },
+  "keywords": [
+    "tragos",
+    "cocktails",
+    "bar",
+    "ecommerce",
+    "turso",
+    "express",
+    "react",
+    "tailwind"
+  ],
+  "author": "Tragos Corralito",
+  "license": "ISC"
+}

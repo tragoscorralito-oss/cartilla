@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#08080c] text-zinc-100 font-sans antialiased;
+    color-scheme: dark;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d0d14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27273a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9333ea;
+}
+
+/* Glassmorphism utilities */
+.glass-panel {
+  background: rgba(18, 18, 26, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(168, 85, 247, 0.15);
+}
+
+.glass-card {
+  background: rgba(22, 22, 32, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card:hover {
+  border-color: rgba(168, 85, 247, 0.4);
+}
+
+.glow-text-lilac {
+  text-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+}
+
+/* FullCalendar Dark Theme Overrides */
+.fc {
+  --fc-page-bg-color: transparent;
+  --fc-default-bg-color: #111118;
+  --fc-border-color: #27273a;
+  --fc-neutral-bg-color: #161622;
+  --fc-today-bg-color: rgba(168, 85, 247, 0.08);
+  --fc-event-bg-color: #9333ea;
+  --fc-event-border-color: #c084fc;
+  --fc-event-text-color: #ffffff;
+  color: #e4e4e7;
+}
+
+.fc .fc-toolbar-title {
+  color: #f4f4f5;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.fc .fc-button-primary {
+  background-color: #27273a;
+  border-color: #3f3f50;
+  color: #f4f4f5;
+}
+
+.fc .fc-button-primary:hover {
+  background-color: #9333ea;
+  border-color: #a855f7;
+}
+
+.fc .fc-button-primary:disabled {
+  background-color: #1c1c28;
+  border-color: #27273a;
+}
+
+.fc .fc-col-header-cell-cushion,
+.fc .fc-daygrid-day-number {
+  color: #d4d4d8;
+  text-decoration: none !important;
+}
