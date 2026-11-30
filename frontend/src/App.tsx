@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
+import { FloatingActions } from './components/FloatingActions';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import { api } from './services/api';
@@ -46,6 +47,10 @@ const PublicLayout: React.FC = () => {
       <main className="flex-1">
         <Outlet />
       </main>
+      <FloatingActions
+        whatsapp={settings.business_whatsapp || '3571691305'}
+        instagram={settings.business_instagram || 'Tragos.corralito'}
+      />
       <Footer settings={settings} />
     </div>
   );

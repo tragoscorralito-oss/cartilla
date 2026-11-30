@@ -22,11 +22,19 @@ export async function seed(reset = false) {
     hasNewCatalog = false;
   }
 
-  // If reset is requested, or running seed directly, or catalog is outdated, clean and initialize from zero
+  // Always clean transactional tables to guarantee all business metrics start at 0
+  console.log('🧹 Limpiando registros operativos (pedidos, eventos, clientes, notificaciones) para métricas en 0...');
+  await client.execute('DELETE FROM order_items;');
+  await client.execute('DELETE FROM orders;');
+  await client.execute('DELETE FROM customers;');
+  await client.execute('DELETE FROM event_reservations;');
+  await client.execute('DELETE FROM event_requests;');
+  await client.execute('DELETE FROM notifications;');
+  await client.execute('DELETE FROM audit_logs;');
+
+  // If reset is requested, or running seed directly, or catalog is outdated, clean and initialize catalog & settings
   if (reset || process.argv.includes('--reset') || process.argv[1]?.includes('seed') || !hasNewCatalog) {
     console.log('🧹 Limpiando productos y categorías anteriores para inicializar desde cero...');
-    await client.execute('DELETE FROM order_items;');
-    await client.execute('DELETE FROM orders;');
     await client.execute('DELETE FROM products;');
     await client.execute('DELETE FROM categories;');
     await client.execute('DELETE FROM delivery_settings;');
@@ -35,23 +43,22 @@ export async function seed(reset = false) {
   }
 
   // 1. Admin User
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@tragoscorralito.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin123!';
+  const adminEmail = process.env.ADMIN_EMAIL || 'tragoscorralito@gmail.com';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'Rockyuma25.';
   const passwordHash = await bcrypt.hash(adminPassword, 10);
 
-  const existingUsers = await db.select().from(schema.users);
-  if (existingUsers.length === 0) {
-    await db.insert(schema.users).values({
-      id: 'usr-admin-1',
-      email: adminEmail,
-      passwordHash: passwordHash,
-      name: 'Administrador Corralito',
-      role: 'admin',
-      createdAt: now,
-      updatedAt: now,
-    });
-    console.log(`👤 Usuario administrador creado: ${adminEmail} / ${adminPassword}`);
-  }
+  // Clear previous admin users to guarantee login with the new credentials
+  await client.execute('DELETE FROM users;');
+  await db.insert(schema.users).values({
+    id: 'usr-admin-1',
+    email: adminEmail,
+    passwordHash: passwordHash,
+    name: 'Tragos Corralito Admin',
+    role: 'admin',
+    createdAt: now,
+    updatedAt: now,
+  });
+  console.log(`👤 Usuario administrador configurado: ${adminEmail} / ${adminPassword}`);
 
   // 2. Categories: "Tragos de Diseño" and "Clásicos"
   const categoriesData = [
