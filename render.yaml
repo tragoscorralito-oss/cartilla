@@ -15,11 +15,11 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
-        value: admin@tragoscorralito.com
+        value: tragoscorralito@gmail.com
       - key: ADMIN_PASSWORD
-        generateValue: true
+        value: Rockyuma25.
       - key: TURSO_DATABASE_URL
-        sync: false
+        value: libsql://tragos-corralito-tragoscorralito-oss.aws-us-west-2.turso.io
       - key: TURSO_AUTH_TOKEN
         sync: false
       - key: MERCADOPAGO_ACCESS_TOKEN
