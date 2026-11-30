@@ -26,24 +26,26 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
   return (
     <aside aria-label="Contacto y redes sociales flotantes" className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 pointer-events-none select-none">
       
-      {/* 1. Botón Pill Instagram (Estilo Tienda Única) */}
-      <a
-        href={instagramUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Seguinos en Instagram @Tragos.corralito"
-        className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-purple-500/40 shadow-xl backdrop-blur-md transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs text-white group"
-      >
-        <div className="w-5 h-5 rounded-full flex items-center justify-center bg-gradient-to-tr from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white shadow-sm">
-          <Instagram className="w-3.5 h-3.5 stroke-[2.2]" />
-        </div>
-        <span className="font-semibold text-slate-200 group-hover:text-purple-300 transition-colors">
-          @{cleanIg}
-        </span>
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-sm">
-          Seguinos
-        </span>
-      </a>
+      {/* 1. Botón Pill Instagram (Se oculta también al cerrar el mensaje) */}
+      {isCardVisible && (
+        <a
+          href={instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Seguinos en Instagram @Tragos.corralito"
+          className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-purple-500/40 shadow-xl backdrop-blur-md transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs text-white group animate-in fade-in slide-in-from-bottom-2"
+        >
+          <div className="w-5 h-5 rounded-full flex items-center justify-center bg-gradient-to-tr from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white shadow-sm">
+            <Instagram className="w-3.5 h-3.5 stroke-[2.2]" />
+          </div>
+          <span className="font-semibold text-slate-200 group-hover:text-purple-300 transition-colors">
+            @{cleanIg}
+          </span>
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-sm">
+            Seguinos
+          </span>
+        </a>
+      )}
 
       {/* 2. Contenedor de WhatsApp: Card de Mensaje + Botón Flotante */}
       <div className="flex items-end gap-3 pointer-events-auto">
