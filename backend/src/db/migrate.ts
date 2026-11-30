@@ -69,6 +69,12 @@ export async function migrate() {
       customer_email TEXT,
       delivery_type TEXT NOT NULL,
       delivery_address TEXT,
+      delivery_street TEXT,
+      delivery_number TEXT,
+      delivery_instructions TEXT,
+      latitude REAL,
+      longitude REAL,
+      map_url TEXT,
       delivery_cost REAL NOT NULL DEFAULT 0,
       notes TEXT,
       subtotal REAL NOT NULL,
@@ -77,6 +83,8 @@ export async function migrate() {
       payment_status TEXT NOT NULL DEFAULT 'pending',
       status TEXT NOT NULL DEFAULT 'pending',
       payment_reference TEXT,
+      mp_preference_id TEXT,
+      mp_payment_id TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );`,
@@ -184,6 +192,26 @@ export async function migrate() {
 
   for (const statement of ddlStatements) {
     await client.execute(statement);
+  }
+
+  // Safe migration for newly added columns in orders
+  const alterColumns = [
+    `ALTER TABLE orders ADD COLUMN delivery_street TEXT;`,
+    `ALTER TABLE orders ADD COLUMN delivery_number TEXT;`,
+    `ALTER TABLE orders ADD COLUMN delivery_instructions TEXT;`,
+    `ALTER TABLE orders ADD COLUMN latitude REAL;`,
+    `ALTER TABLE orders ADD COLUMN longitude REAL;`,
+    `ALTER TABLE orders ADD COLUMN map_url TEXT;`,
+    `ALTER TABLE orders ADD COLUMN mp_preference_id TEXT;`,
+    `ALTER TABLE orders ADD COLUMN mp_payment_id TEXT;`
+  ];
+
+  for (const alterStmt of alterColumns) {
+    try {
+      await client.execute(alterStmt);
+    } catch {
+      // Column may already exist
+    }
   }
 
   // Create useful indexes for query performance

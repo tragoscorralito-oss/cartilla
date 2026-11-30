@@ -155,7 +155,7 @@ export const EventTrackingPage: React.FC = () => {
             ¿Tenés alguna modificación o consulta? Contactanos de inmediato:
           </p>
           <a
-            href={`https://wa.me/5493512345678?text=${encodeURIComponent(`Hola! Quería consultar por la solicitud de evento ${request.requestCode}`)}`}
+            href={`https://wa.me/5493571691305?text=${encodeURIComponent(`Hola! Quería consultar por la solicitud de evento ${request.requestCode}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs tracking-wide transition shadow-md"

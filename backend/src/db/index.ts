@@ -7,8 +7,12 @@ import fs from 'fs';
 
 dotenv.config();
 
-// Ensure local data dir exists if using local sqlite file
-const defaultDbPath = path.join(process.cwd(), 'data');
+// Determine directory whether running from root, src, dist or backend
+const candidateDataDirs = [
+  path.resolve(process.cwd(), 'backend/data'),
+  path.resolve(process.cwd(), 'data'),
+];
+const defaultDbPath = candidateDataDirs.find((d) => fs.existsSync(d)) || candidateDataDirs[0];
 if (!fs.existsSync(defaultDbPath)) {
   fs.mkdirSync(defaultDbPath, { recursive: true });
 }

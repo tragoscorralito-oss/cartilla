@@ -115,7 +115,7 @@ export const EventsPage: React.FC = () => {
 
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href={`https://wa.me/5493512345678?text=${encodeURIComponent(`Hola Tragos Corralito! Envié la solicitud de barra con código ${submittedCode}. Quería consultar por el presupuesto.`)}`}
+                href={`https://wa.me/5493571691305?text=${encodeURIComponent(`Hola Tragos Corralito! Envié la solicitud de barra con código ${submittedCode}. Quería consultar por el presupuesto.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs tracking-wide transition shadow-lg flex items-center justify-center gap-2"

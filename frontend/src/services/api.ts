@@ -46,6 +46,7 @@ export const api = {
   getProductById: (id: string) => apiFetch(`/products/${id}`),
   createOrder: (payload: any) => apiFetch('/orders', { method: 'POST', body: JSON.stringify(payload) }),
   trackOrder: (orderNumber: string) => apiFetch(`/orders/track/${encodeURIComponent(orderNumber)}`),
+  createMercadoPagoPreference: (orderId: string) => apiFetch(`/orders/${orderId}/mercadopago/preference`, { method: 'POST' }),
   createEventRequest: (payload: any) => apiFetch('/events/request', { method: 'POST', body: JSON.stringify(payload) }),
   trackEventRequest: (requestCode: string) => apiFetch(`/events/track/${encodeURIComponent(requestCode)}`),
 

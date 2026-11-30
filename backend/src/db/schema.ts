@@ -65,6 +65,12 @@ export const orders = sqliteTable('orders', {
   customerEmail: text('customer_email'),
   deliveryType: text('delivery_type').notNull(), // 'delivery' | 'pickup'
   deliveryAddress: text('delivery_address'),
+  deliveryStreet: text('delivery_street'),
+  deliveryNumber: text('delivery_number'),
+  deliveryInstructions: text('delivery_instructions'),
+  latitude: real('latitude'),
+  longitude: real('longitude'),
+  mapUrl: text('map_url'),
   deliveryCost: real('delivery_cost').notNull().default(0),
   notes: text('notes'),
   subtotal: real('subtotal').notNull(),
@@ -73,6 +79,8 @@ export const orders = sqliteTable('orders', {
   paymentStatus: text('payment_status').notNull().default('pending'), // 'pending' | 'paid' | 'failed' | 'refunded'
   status: text('status').notNull().default('pending'), // 'pending' | 'confirmed' | 'preparing' | 'ready' | 'on_way' | 'delivered' | 'cancelled'
   paymentReference: text('payment_reference'),
+  mercadoPagoPreferenceId: text('mp_preference_id'),
+  mercadoPagoPaymentId: text('mp_payment_id'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });

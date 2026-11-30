@@ -7,6 +7,11 @@ import { logAudit } from '../middleware/audit.js';
 
 const router = Router();
 
+// GET /api/settings -> alias to /public
+router.get('/', (req: Request, res: Response) => {
+  res.redirect('/api/settings/public');
+});
+
 // GET /api/settings/public - For store header, footer, checkout & branding
 router.get('/public', async (req: Request, res: Response, next) => {
   try {

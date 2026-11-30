@@ -50,6 +50,12 @@ export interface Order {
   customerEmail?: string;
   deliveryType: 'delivery' | 'pickup';
   deliveryAddress?: string;
+  deliveryStreet?: string;
+  deliveryNumber?: string;
+  deliveryInstructions?: string;
+  latitude?: number;
+  longitude?: number;
+  mapUrl?: string;
   deliveryCost: number;
   notes?: string;
   subtotal: number;
@@ -59,6 +65,7 @@ export interface Order {
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'on_way' | 'delivered' | 'cancelled';
   paymentReference?: string;
   paymentInstructions?: string;
+  mercadoPagoPreferenceId?: string;
   items?: OrderItem[];
   createdAt: string;
   updatedAt: string;

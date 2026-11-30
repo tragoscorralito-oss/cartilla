@@ -215,10 +215,34 @@ export const OrderTrackingPage: React.FC = () => {
                 <span className="text-zinc-500 block">Teléfono:</span>
                 <span className="text-white font-medium">{order.customerPhone}</span>
               </div>
-              {order.deliveryAddress && (
+              <div>
+                <span className="text-zinc-500 block">Modalidad:</span>
+                <span className="text-white font-medium">
+                  {order.deliveryType === 'delivery' ? 'Envío a Domicilio' : 'Retiro en Local (Av. Libertad 862)'}
+                </span>
+              </div>
+              {order.deliveryStreet && (
                 <div>
                   <span className="text-zinc-500 block">Dirección:</span>
-                  <span className="text-white font-medium">{order.deliveryAddress}</span>
+                  <span className="text-white font-medium">{order.deliveryStreet} {order.deliveryNumber || ''}</span>
+                </div>
+              )}
+              {order.deliveryInstructions && (
+                <div>
+                  <span className="text-zinc-500 block">Instrucciones de entrega:</span>
+                  <span className="text-zinc-300 italic">{order.deliveryInstructions}</span>
+                </div>
+              )}
+              {order.mapUrl && (
+                <div className="pt-1">
+                  <a
+                    href={order.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-purple-400 hover:text-purple-300 font-semibold underline"
+                  >
+                    <span>📍 Ver ubicación en Google Maps</span>
+                  </a>
                 </div>
               )}
               <div>
@@ -245,7 +269,7 @@ export const OrderTrackingPage: React.FC = () => {
 
             {/* WhatsApp notification link */}
             <a
-              href={`https://wa.me/5493512345678?text=${encodeURIComponent(`Hola! Quería consultar por el estado de mi pedido ${order.orderNumber}`)}`}
+              href={`https://wa.me/5493571691305?text=${encodeURIComponent(`Hola! Quería consultar por el estado de mi pedido ${order.orderNumber}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs tracking-wide transition shadow-md"

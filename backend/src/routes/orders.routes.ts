@@ -15,6 +15,11 @@ const createOrderSchema = z.object({
   customerEmail: z.string().email('Email inválido').optional().or(z.literal('')),
   deliveryType: z.enum(['delivery', 'pickup']),
   deliveryAddress: z.string().optional(),
+  deliveryStreet: z.string().optional(),
+  deliveryNumber: z.string().optional(),
+  deliveryInstructions: z.string().optional(),
+  latitude: z.number().optional().nullable(),
+  longitude: z.number().optional().nullable(),
   paymentMethod: z.enum(['transfer', 'cash', 'mercadopago']),
   notes: z.string().optional(),
   items: z.array(
@@ -30,9 +35,21 @@ router.post('/', async (req: Request, res: Response, next) => {
   try {
     const data = createOrderSchema.parse(req.body);
 
-    if (data.deliveryType === 'delivery' && (!data.deliveryAddress || data.deliveryAddress.trim() === '')) {
-      return res.status(400).json({ success: false, message: 'La dirección de entrega es obligatoria para envíos a domicilio.' });
+    if (data.deliveryType === 'delivery') {
+      if ((!data.deliveryStreet || !data.deliveryNumber) && !data.deliveryAddress) {
+        return res.status(400).json({ success: false, message: 'Calle y altura son obligatorias para envíos a domicilio.' });
+      }
     }
+
+    const fullAddress = data.deliveryStreet
+      ? `${data.deliveryStreet} ${data.deliveryNumber || 'S/N'}${data.deliveryInstructions ? ` (${data.deliveryInstructions})` : ''}`
+      : data.deliveryAddress || 'Retiro en Local (Av. Libertad 862, Corralito)';
+
+    const mapUrl = data.latitude && data.longitude
+      ? `https://maps.google.com/?q=${data.latitude},${data.longitude}`
+      : (data.deliveryType === 'delivery' && data.deliveryStreet
+          ? `https://maps.google.com/?q=${encodeURIComponent(`${data.deliveryStreet} ${data.deliveryNumber || ''}, Corralito, Córdoba, Argentina`)}`
+          : null);
 
     // 1. Fetch products from database to ensure genuine, non-tampered pricing
     const productIds = data.items.map(item => item.productId);
@@ -81,7 +98,7 @@ router.post('/', async (req: Request, res: Response, next) => {
       if (subtotal < deliveryConfig[0].minOrderAmount) {
         return res.status(400).json({
           success: false,
-          message: `El monto mínimo de compra para esta modalidad es de $${deliveryConfig[0].minOrderAmount}. Subtotal actual: $${subtotal}`,
+          message: `El monto mínimo de compra para esta modalidad es de $${deliveryConfig[0].minOrderAmount.toLocaleString('es-AR')}. Subtotal actual: $${subtotal.toLocaleString('es-AR')}`,
         });
       }
       deliveryCost = deliveryConfig[0].price;
@@ -101,7 +118,7 @@ router.post('/', async (req: Request, res: Response, next) => {
       await db.update(schema.customers).set({
         name: data.customerName,
         email: data.customerEmail || cust.email,
-        address: data.deliveryAddress || cust.address,
+        address: fullAddress,
         totalOrders: cust.totalOrders + 1,
         totalSpent: cust.totalSpent + total,
         lastOrderAt: now,
@@ -114,7 +131,7 @@ router.post('/', async (req: Request, res: Response, next) => {
         name: data.customerName,
         phone: normalizedPhone,
         email: data.customerEmail || null,
-        address: data.deliveryAddress || null,
+        address: fullAddress,
         totalOrders: 1,
         totalSpent: total,
         lastOrderAt: now,
@@ -128,7 +145,7 @@ router.post('/', async (req: Request, res: Response, next) => {
     const orderNumber = `TC-${new Date().getFullYear()}-${randomSuffix}`;
     const orderId = `ord-${Date.now()}`;
 
-    // 5. Insert Order
+    // 5. Insert Order with delivery street, number, instructions, coordinates and mapUrl
     await db.insert(schema.orders).values({
       id: orderId,
       orderNumber,
@@ -137,7 +154,13 @@ router.post('/', async (req: Request, res: Response, next) => {
       customerPhone: data.customerPhone,
       customerEmail: data.customerEmail || null,
       deliveryType: data.deliveryType,
-      deliveryAddress: data.deliveryAddress || null,
+      deliveryAddress: fullAddress,
+      deliveryStreet: data.deliveryStreet || null,
+      deliveryNumber: data.deliveryNumber || null,
+      deliveryInstructions: data.deliveryInstructions || null,
+      latitude: data.latitude || null,
+      longitude: data.longitude || null,
+      mapUrl,
       deliveryCost,
       notes: data.notes || null,
       subtotal,
@@ -163,7 +186,7 @@ router.post('/', async (req: Request, res: Response, next) => {
       });
     }
 
-    // 7. Fetch payment instructions if transfer
+    // 7. Payment instructions if transfer
     let paymentInstructions = null;
     const pm = await db.select().from(schema.paymentMethods).where(eq(schema.paymentMethods.code, data.paymentMethod)).limit(1);
     if (pm.length > 0) {
@@ -174,9 +197,9 @@ router.post('/', async (req: Request, res: Response, next) => {
     await createNotification(
       'order_new',
       'Nuevo pedido recibido',
-      `Pedido ${orderNumber} de ${data.customerName} por $${total.toLocaleString('es-AR')}`,
+      `Pedido ${orderNumber} de ${data.customerName} por $${total.toLocaleString('es-AR')} (${data.deliveryType === 'delivery' ? 'Domicilio' : 'Retiro'})`,
       `/admin/pedidos`,
-      { orderNumber, orderId, total }
+      { orderNumber, orderId, total, deliveryType: data.deliveryType }
     );
 
     await logAudit('CREATE_ORDER', 'order', orderId, `Pedido creado: ${orderNumber} ($${total}) por ${data.customerName}`, req);
@@ -191,7 +214,13 @@ router.post('/', async (req: Request, res: Response, next) => {
         customerPhone: data.customerPhone,
         customerEmail: data.customerEmail,
         deliveryType: data.deliveryType,
-        deliveryAddress: data.deliveryAddress,
+        deliveryAddress: fullAddress,
+        deliveryStreet: data.deliveryStreet,
+        deliveryNumber: data.deliveryNumber,
+        deliveryInstructions: data.deliveryInstructions,
+        latitude: data.latitude,
+        longitude: data.longitude,
+        mapUrl,
         deliveryCost,
         subtotal,
         total,
@@ -205,6 +234,102 @@ router.post('/', async (req: Request, res: Response, next) => {
     });
   } catch (error) {
     next(error);
+  }
+});
+
+// POST /api/orders/:id/mercadopago/preference
+router.post('/:id/mercadopago/preference', async (req: Request, res: Response, next) => {
+  try {
+    const { id } = req.params;
+    const found = await db.select().from(schema.orders).where(eq(schema.orders.id, id)).limit(1);
+    if (found.length === 0) {
+      return res.status(404).json({ success: false, message: 'Pedido no encontrado' });
+    }
+    const order = found[0];
+    const items = await db.select().from(schema.orderItems).where(eq(schema.orderItems.orderId, order.id));
+
+    const mpAccessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+    if (mpAccessToken) {
+      const mpResponse = await fetch('https://api.mercadopago.com/checkout/preferences', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${mpAccessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          items: items.map(item => ({
+            title: item.productName,
+            unit_price: item.unitPrice,
+            quantity: item.quantity,
+            currency_id: 'ARS',
+          })),
+          shipments: {
+            cost: order.deliveryCost,
+            mode: 'not_specified',
+          },
+          external_reference: order.orderNumber,
+          back_urls: {
+            success: `${process.env.FRONTEND_URL || 'http://localhost:5000'}/pedido/${order.orderNumber}?mp=success`,
+            failure: `${process.env.FRONTEND_URL || 'http://localhost:5000'}/pedido/${order.orderNumber}?mp=failure`,
+            pending: `${process.env.FRONTEND_URL || 'http://localhost:5000'}/pedido/${order.orderNumber}?mp=pending`,
+          },
+          auto_return: 'approved',
+          notification_url: `${process.env.BACKEND_URL || 'https://tragoscorralito.onrender.com'}/api/orders/mercadopago/webhook`,
+        }),
+      });
+
+      const mpData: any = await mpResponse.json();
+      if (mpData.id) {
+        await db.update(schema.orders).set({
+          mercadoPagoPreferenceId: mpData.id,
+          updatedAt: new Date().toISOString(),
+        }).where(eq(schema.orders.id, order.id));
+
+        return res.json({
+          success: true,
+          preferenceId: mpData.id,
+          initPoint: mpData.init_point,
+          sandboxInitPoint: mpData.sandbox_init_point,
+        });
+      }
+    }
+
+    return res.json({
+      success: true,
+      preferenceId: `pref-${order.orderNumber}`,
+      initPoint: null,
+      message: 'Estructura de Mercado Pago lista. Se activará en cuanto se configure MERCADOPAGO_ACCESS_TOKEN.',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/orders/mercadopago/webhook
+router.post('/mercadopago/webhook', async (req: Request, res: Response) => {
+  try {
+    const { type, data } = req.body;
+    if (type === 'payment' && data?.id) {
+      const mpAccessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+      if (mpAccessToken) {
+        const paymentRes = await fetch(`https://api.mercadopago.com/v1/payments/${data.id}`, {
+          headers: { 'Authorization': `Bearer ${mpAccessToken}` }
+        });
+        const paymentData: any = await paymentRes.json();
+        if (paymentData.status === 'approved' && paymentData.external_reference) {
+          await db.update(schema.orders).set({
+            paymentStatus: 'paid',
+            status: 'confirmed',
+            mercadoPagoPaymentId: String(data.id),
+            updatedAt: new Date().toISOString(),
+          }).where(eq(schema.orders.orderNumber, paymentData.external_reference));
+        }
+      }
+    }
+    return res.status(200).send('OK');
+  } catch (err) {
+    console.error('Error en webhook Mercado Pago:', err);
+    return res.status(200).send('OK');
   }
 });
 
@@ -262,7 +387,8 @@ router.get('/', requireAuth, requireAdmin, async (req: Request, res: Response, n
       ordersList = ordersList.filter(o =>
         o.orderNumber.toLowerCase().includes(q) ||
         o.customerName.toLowerCase().includes(q) ||
-        o.customerPhone.includes(q)
+        o.customerPhone.includes(q) ||
+        (o.deliveryStreet && o.deliveryStreet.toLowerCase().includes(q))
       );
     }
 

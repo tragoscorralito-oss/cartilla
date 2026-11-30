@@ -4,11 +4,11 @@ import { GlassWater, Phone, Mail, MapPin, Instagram, ShieldCheck, Heart } from '
 
 export const Footer: React.FC<{ settings?: Record<string, string> }> = ({ settings = {} }) => {
   const currentYear = new Date().getFullYear();
-  const phone = settings.business_phone || '+54 9 351 234-5678';
-  const whatsapp = settings.business_whatsapp || '5493512345678';
+  const phone = settings.business_phone || '+54 9 3571 69-1305';
+  const whatsapp = settings.business_whatsapp || '3571691305';
   const email = settings.business_email || 'contacto@tragoscorralito.com';
-  const address = settings.business_address || 'Av. Rafael Núñez 4200, Cerro de las Rosas, Córdoba';
-  const instagram = settings.business_instagram || '@tragoscorralito';
+  const address = settings.business_address || 'Avenida Libertad 862, Corralito';
+  const instagram = settings.business_instagram || '@Tragos.corralito';
   const hours = settings.opening_hours || 'Jueves a Domingos de 19:00 a 03:00 hs';
 
   return (
@@ -25,11 +25,11 @@ export const Footer: React.FC<{ settings?: Record<string, string> }> = ({ settin
               </span>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Experiencia nocturna, coctelería de autor y el mejor servicio de barra móvil para hacer de tu evento un momento inolvidable.
+              Coctelería de autor y diseño, clásicos irresistibles y el mejor servicio de barra móvil para hacer de tu evento un momento inolvidable.
             </p>
             <div className="pt-2">
               <span className="inline-block text-[11px] px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/20 text-purple-300">
-                📍 Córdoba Capital, Argentina
+                📍 Corralito, Córdoba, Argentina
               </span>
             </div>
           </div>

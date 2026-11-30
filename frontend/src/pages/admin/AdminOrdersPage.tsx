@@ -278,19 +278,55 @@ export const AdminOrdersPage: React.FC = () => {
             </div>
 
             {/* Customer & Delivery */}
-            <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#181824] border border-zinc-800 space-y-1">
-                <span className="text-zinc-500 font-semibold block">Cliente</span>
-                <span className="text-white font-bold">{selectedOrder.customerName}</span>
-                <span className="text-zinc-400 block">{selectedOrder.customerPhone}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="p-4 rounded-xl bg-[#181824] border border-zinc-800 space-y-1.5">
+                <span className="text-zinc-500 font-semibold block uppercase text-[10px]">Cliente</span>
+                <span className="text-white font-bold text-sm">{selectedOrder.customerName}</span>
+                <div className="text-purple-300 font-mono font-medium">
+                  <a href={`https://wa.me/549${selectedOrder.customerPhone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="hover:underline">
+                    📞 {selectedOrder.customerPhone} (Abrir WhatsApp)
+                  </a>
+                </div>
                 {selectedOrder.customerEmail && <span className="text-zinc-400 block">{selectedOrder.customerEmail}</span>}
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#181824] border border-zinc-800 space-y-1">
-                <span className="text-zinc-500 font-semibold block">Entrega</span>
-                <span className="text-white font-bold uppercase">{selectedOrder.deliveryType === 'delivery' ? 'Envío a Domicilio' : 'Retiro en Barra'}</span>
-                {selectedOrder.deliveryAddress && <span className="text-zinc-300 block">{selectedOrder.deliveryAddress}</span>}
-                {selectedOrder.notes && <span className="text-purple-300 italic block">Nota: {selectedOrder.notes}</span>}
+              <div className="p-4 rounded-xl bg-[#181824] border border-zinc-800 space-y-1.5">
+                <span className="text-zinc-500 font-semibold block uppercase text-[10px]">Datos de Entrega</span>
+                <span className="text-purple-300 font-bold block">
+                  {selectedOrder.deliveryType === 'delivery' ? '🛵 Envío a Domicilio' : '🏪 Retiro en Local (Av. Libertad 862)'}
+                </span>
+
+                {selectedOrder.deliveryStreet && (
+                  <div className="text-zinc-200 font-medium">
+                    📍 {selectedOrder.deliveryStreet} {selectedOrder.deliveryNumber || ''}
+                  </div>
+                )}
+
+                {selectedOrder.deliveryInstructions && (
+                  <div className="p-2 rounded-lg bg-black/40 border border-zinc-700/60 text-zinc-300 text-[11px]">
+                    <span className="font-semibold text-purple-300 block">Instrucciones:</span>
+                    {selectedOrder.deliveryInstructions}
+                  </div>
+                )}
+
+                {selectedOrder.mapUrl && (
+                  <div className="pt-1">
+                    <a
+                      href={selectedOrder.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-900/60 hover:bg-purple-800 border border-purple-500/40 text-purple-200 text-xs font-bold transition"
+                    >
+                      <span>🗺️ Ver Ubicación Exacta en Google Maps</span>
+                    </a>
+                  </div>
+                )}
+
+                {selectedOrder.notes && (
+                  <div className="text-zinc-400 italic text-[11px]">
+                    Nota cliente: {selectedOrder.notes}
+                  </div>
+                )}
               </div>
             </div>
 

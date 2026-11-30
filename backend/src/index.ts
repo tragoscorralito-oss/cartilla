@@ -111,9 +111,16 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/upload', uploadsRoutes);
 
-// Serve Frontend Static in Production if built
-const frontendDistPath = path.resolve(process.cwd(), '../frontend/dist');
-if (fs.existsSync(frontendDistPath)) {
+// Serve Frontend Static if built
+const candidatePaths = [
+  path.resolve(process.cwd(), 'frontend/dist'),
+  path.resolve(process.cwd(), '../frontend/dist'),
+  path.resolve(__dirname, '../../frontend/dist'),
+  path.resolve(__dirname, '../frontend/dist'),
+];
+const frontendDistPath = candidatePaths.find((p) => fs.existsSync(p));
+
+if (frontendDistPath) {
   console.log(`Serving static frontend from ${frontendDistPath}`);
   app.use(express.static(frontendDistPath));
   app.get('*', (req, res, next) => {
@@ -126,6 +133,14 @@ if (fs.existsSync(frontendDistPath)) {
 
 // Centralized Error Handler
 app.use(errorHandler);
+
+process.on('uncaughtException', (err) => {
+  console.error('💥 Uncaught Exception:', err);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('💥 Unhandled Rejection at:', promise, 'reason:', reason);
+});
 
 // Initialize DB and Start Server
 async function startServer() {

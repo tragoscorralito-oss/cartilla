@@ -32,11 +32,11 @@ async function runTests() {
 
     // Test 2: Categories exist
     const categories = await db.select().from(schema.categories);
-    assert(categories.length >= 7, '3. Categorías iniciales creadas', `Encontradas: ${categories.length}`);
+    assert(categories.length >= 2, '3. Categorías iniciales creadas (Tragos de Diseño & Clásicos)', `Encontradas: ${categories.length}`);
 
     // Test 3: Products exist and have valid prices and category foreign keys
     const products = await db.select().from(schema.products);
-    assert(products.length >= 10, '4. Catálogo de productos inicializado', `Encontrados: ${products.length}`);
+    assert(products.length >= 19, '4. Catálogo de productos inicializado (14 diseño + 5 clásicos)', `Encontrados: ${products.length}`);
     const allHaveCategory = products.every(p => categories.some(c => c.id === p.categoryId));
     assert(allHaveCategory, '5. Integridad referencial: Todos los productos pertenecen a una categoría válida');
 
