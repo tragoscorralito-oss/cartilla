@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Instagram } from 'lucide-react';
+import { Instagram, X, ChevronUp, MessageCircle } from 'lucide-react';
 
 interface FloatingActionsProps {
   whatsapp?: string;
@@ -10,7 +10,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
   whatsapp = '3571691305',
   instagram = 'Tragos.corralito',
 }) => {
-  const [hovered, setHovered] = useState<'wsp' | 'ig' | null>(null);
+  const [isCardVisible, setIsCardVisible] = useState(true);
 
   // Clean numbers for international wa.me format
   const cleanPhone = whatsapp.replace(/\D/g, '');
@@ -24,50 +24,100 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
   const instagramUrl = `https://instagram.com/${cleanIg}`;
 
   return (
-    <aside aria-label="Contacto y redes sociales flotantes" className="fixed bottom-6 right-5 z-40 flex flex-col items-end gap-3 pointer-events-none">
-      {/* Botón Instagram */}
-      <div className="relative flex items-center pointer-events-auto group">
-        <span
-          className={`absolute right-14 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide text-white bg-slate-900/95 border border-purple-500/30 shadow-lg backdrop-blur-md transition-all duration-300 whitespace-nowrap ${
-            hovered === 'ig'
-              ? 'opacity-100 translate-x-0'
-              : 'opacity-0 translate-x-3 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0'
-          }`}
-        >
-          📸 Seguinos en Instagram
+    <aside aria-label="Contacto y redes sociales flotantes" className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 pointer-events-none select-none">
+      
+      {/* 1. Botón Pill Instagram (Estilo Tienda Única) */}
+      <a
+        href={instagramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Seguinos en Instagram @Tragos.corralito"
+        className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-purple-500/40 shadow-xl backdrop-blur-md transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs text-white group"
+      >
+        <div className="w-5 h-5 rounded-full flex items-center justify-center bg-gradient-to-tr from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white shadow-sm">
+          <Instagram className="w-3.5 h-3.5 stroke-[2.2]" />
+        </div>
+        <span className="font-semibold text-slate-200 group-hover:text-purple-300 transition-colors">
+          @{cleanIg}
         </span>
-        <a
-          href={instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onMouseEnter={() => setHovered('ig')}
-          onMouseLeave={() => setHovered(null)}
-          className="w-12 h-12 rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 transform hover:scale-110 active:scale-95 bg-gradient-to-tr from-[#833AB4] via-[#FD1D1D] to-[#F77737] hover:shadow-[0_0_20px_rgba(253,29,29,0.5)] border border-white/20"
-          aria-label="Seguinos en Instagram @Tragos.corralito"
-        >
-          <Instagram className="w-6 h-6 stroke-[2]" />
-        </a>
-      </div>
+        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-sm">
+          Seguinos
+        </span>
+      </a>
 
-      {/* Botón WhatsApp */}
-      <div className="relative flex items-center pointer-events-auto group">
-        <span
-          className={`absolute right-14 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide text-white bg-slate-900/95 border border-emerald-500/30 shadow-lg backdrop-blur-md transition-all duration-300 whitespace-nowrap ${
-            hovered === 'wsp'
-              ? 'opacity-100 translate-x-0'
-              : 'opacity-0 translate-x-3 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0'
-          }`}
-        >
-          💬 Chateá por WhatsApp
-        </span>
+      {/* 2. Contenedor de WhatsApp: Card de Mensaje + Botón Flotante */}
+      <div className="flex items-end gap-3 pointer-events-auto">
+        
+        {/* Card de Mensaje de WhatsApp (Abierta) */}
+        {isCardVisible ? (
+          <div className="relative flex items-center gap-3 p-3.5 rounded-2xl bg-slate-950/95 border border-emerald-500/30 shadow-2xl backdrop-blur-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-2 max-w-[280px] sm:max-w-[320px]">
+            {/* Botón cerrar X */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsCardVisible(false);
+              }}
+              title="Cerrar mensaje"
+              aria-label="Cerrar mensaje de WhatsApp"
+              className="absolute top-2 right-2 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-full p-1 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+
+            {/* Avatar con indicador en línea */}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[#25D366] hover:scale-105 transition-transform"
+            >
+              <MessageCircle className="w-5 h-5 fill-current" />
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse" />
+            </a>
+
+            {/* Texto y llamada a la acción */}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 pr-4 text-left group"
+            >
+              <div className="flex items-center gap-1.5 leading-none mb-1">
+                <span className="text-xs font-bold text-slate-100 group-hover:text-emerald-400 transition-colors">
+                  Tragos Corralito
+                </span>
+                <span className="text-[10px] text-emerald-400 font-medium">
+                  • Activo
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-300 leading-tight mb-1">
+                ¿Consultas por pedidos o barras para eventos?
+              </p>
+              <span className="inline-block text-[11px] font-bold text-emerald-400 group-hover:underline">
+                3571 69-1305
+              </span>
+            </a>
+          </div>
+        ) : (
+          /* Pestaña / Flechita para volver a visualizar (Cuando se cierra la card) */
+          <button
+            onClick={() => setIsCardVisible(true)}
+            title="Volver a ver mensaje"
+            aria-label="Mostrar mensaje de atención"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-emerald-500/40 shadow-xl backdrop-blur-md transition-all duration-300 transform hover:scale-105 text-xs text-emerald-400 font-semibold group animate-in fade-in"
+          >
+            <ChevronUp className="w-3.5 h-3.5 text-emerald-400 transition-transform group-hover:-translate-y-0.5" />
+            <span>Ver mensaje</span>
+          </button>
+        )}
+
+        {/* 3. Botón Flotante Principal de WhatsApp */}
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onMouseEnter={() => setHovered('wsp')}
-          onMouseLeave={() => setHovered(null)}
-          className="relative w-14 h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 transform hover:scale-110 active:scale-95 bg-[#25D366] hover:bg-[#20ba5a] hover:shadow-[0_0_25px_rgba(37,211,102,0.6)] border-2 border-white/30"
           aria-label="Contactar por WhatsApp al 3571691305"
+          className="relative shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 transform hover:scale-110 active:scale-95 bg-[#25D366] hover:bg-[#20ba5a] hover:shadow-[0_0_25px_rgba(37,211,102,0.6)] border-2 border-white/30"
         >
           {/* Subtle pulse ring */}
           <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-30 animate-ping -z-10" />
