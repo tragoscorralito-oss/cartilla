@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Sparkles, ArrowUpDown, Plus } from 'lucide-react';
+import { Search, Filter, Sparkles, ArrowUpDown, Plus, FileDown, Loader2 } from 'lucide-react';
 import { api } from '../services/api';
 import { Product, Category } from '../types';
 import { useCart } from '../context/CartContext';
 import { CocktailModal } from '../components/CocktailModal';
+import { generateCatalogPdf } from '../utils/generateCatalogPdf';
 
 export const CatalogPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -14,8 +15,33 @@ export const CatalogPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
 
   const { addToCart } = useCart();
+
+  const handleDownloadPdf = async () => {
+    if (generatingPdf || products.length === 0) return;
+    try {
+      setGeneratingPdf(true);
+      const settingsRes = await api.getPublicSettings().catch(() => null);
+      await generateCatalogPdf({
+        products,
+        categories,
+        settings: settingsRes?.business || {},
+        paymentMethods: settingsRes?.paymentMethods || [],
+        includeInactive: false,
+        includeOutOfStock: false,
+        showIngredients: true,
+        showDescriptions: true,
+        selectedCategoryId: selectedCategory,
+        fileName: 'Catalogo-Tragos-Corralito.pdf',
+      });
+    } catch (err) {
+      console.error('Error al generar catálogo PDF:', err);
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -55,17 +81,33 @@ export const CatalogPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header */}
-      <div className="border-b border-zinc-800 pb-6 space-y-2">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-400">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Carta Completa</span>
+      <div className="border-b border-zinc-800 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-400">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Carta Completa</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Catálogo Digital de Tragos
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl">
+            Seleccioná tus cócteles favoritos. Todos nuestros tragos se despachan con hielo macizo cristalino en bolsa térmica y vasos descartables incluidos.
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-          Catálogo Digital de Tragos
-        </h1>
-        <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl">
-          Seleccioná tus cócteles favoritos. Todos nuestros tragos se despachan con hielo macizo cristalino en bolsa térmica y vasos descartables incluidos.
-        </p>
+
+        <button
+          onClick={handleDownloadPdf}
+          disabled={generatingPdf || loading || products.length === 0}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#161624] hover:bg-purple-950/60 border border-purple-500/40 hover:border-purple-400 text-purple-200 hover:text-white font-semibold text-xs tracking-wide transition shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          title="Descargar carta imprimible en PDF"
+        >
+          {generatingPdf ? (
+            <Loader2 className="w-4 h-4 animate-spin text-purple-400" />
+          ) : (
+            <FileDown className="w-4 h-4 text-purple-400" />
+          )}
+          <span>{generatingPdf ? 'Generando PDF...' : 'Descargar Carta PDF'}</span>
+        </button>
       </div>
 
       {/* Filters & Search Toolbar */}

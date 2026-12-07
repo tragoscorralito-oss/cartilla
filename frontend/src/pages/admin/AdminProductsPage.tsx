@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Check, X, Upload, Wine, Sparkles } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Check, X, Upload, Wine, Sparkles, FileDown, Loader2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { Product, Category } from '../../types';
+import { generateCatalogPdf } from '../../utils/generateCatalogPdf';
 
 export const AdminProductsPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -9,6 +10,7 @@ export const AdminProductsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [generatingPdf, setGeneratingPdf] = useState(false);
 
   // Modal form state
   const [modalOpen, setModalOpen] = useState(false);
@@ -157,6 +159,36 @@ export const AdminProductsPage: React.FC = () => {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    if (generatingPdf || products.length === 0) return;
+    try {
+      setGeneratingPdf(true);
+      const settingsRes = await api.getPublicSettings().catch(() => null);
+      const activeCat = selectedCategory !== 'all' ? categories.find((c) => c.id === selectedCategory) : null;
+      const fileName = activeCat
+        ? `Catalogo-Tragos-Corralito-${activeCat.slug}.pdf`
+        : 'Catalogo-Tragos-Corralito.pdf';
+
+      await generateCatalogPdf({
+        products,
+        categories,
+        settings: settingsRes?.business || {},
+        paymentMethods: settingsRes?.paymentMethods || [],
+        includeInactive: false,
+        includeOutOfStock: true,
+        showIngredients: true,
+        showDescriptions: true,
+        selectedCategoryId: selectedCategory,
+        fileName,
+      });
+    } catch (err) {
+      console.error('Error al generar el catálogo PDF:', err);
+      alert('No se pudo generar el PDF del catálogo. Intentá nuevamente.');
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
+
   const filtered = products.filter((p) => {
     const matchesCat = selectedCategory === 'all' || p.categoryId === selectedCategory;
     const matchesSearch = !search.trim() ||
@@ -176,13 +208,29 @@ export const AdminProductsPage: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={openCreateModal}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs tracking-wide shadow-glow-lilac transition"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Nuevo Trago</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={handleDownloadPdf}
+            disabled={generatingPdf || loading || products.length === 0}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#181826] hover:bg-purple-950/60 border border-purple-500/40 hover:border-purple-400 text-purple-200 hover:text-white font-bold text-xs tracking-wide transition disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Descargar versión imprimible del catálogo en PDF"
+          >
+            {generatingPdf ? (
+              <Loader2 className="w-4 h-4 animate-spin text-purple-400" />
+            ) : (
+              <FileDown className="w-4 h-4 text-purple-400" />
+            )}
+            <span>{generatingPdf ? 'Generando PDF...' : 'Descargar Catálogo PDF'}</span>
+          </button>
+
+          <button
+            onClick={openCreateModal}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs tracking-wide shadow-glow-lilac transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Nuevo Trago</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Toolbar */}
